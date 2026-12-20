@@ -35,6 +35,8 @@ pre{background:#000;border:1px solid var(--line);border-radius:6px;padding:14px;
 pre:empty{display:none}
 pre.err{color:#ff8a9d}
 .note{font-size:.8rem;color:var(--mute);margin-top:10px}
+#bots pre{max-height:none;white-space:pre}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 footer{margin-top:48px;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line);padding-top:20px}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .08s}}
 </style>
@@ -50,6 +52,93 @@ footer{margin-top:48px;color:var(--mute);font-size:.85rem;border-top:1px solid v
 <h2>Endpoints</h2>
 <div id="list"></div>
 
+<h2 style="margin-top:48px">Use it in your bot or website</h2>
+<section class="card" id="bots">
+  <p style="margin-top:0">Pick where you want to use it, then copy the code. It searches YouTube and sends the first result.</p>
+  <div class="bar">
+    <select id="botSel" aria-label="Example">
+      <option value="wa">WhatsApp bot (Baileys, Node.js)</option>
+      <option value="tgjs">Telegram bot (Node.js)</option>
+      <option value="tgpy">Telegram bot (Python)</option>
+      <option value="web">Website (browser JavaScript)</option>
+    </select>
+    <button class="ghost" id="botCopy">Copy code</button>
+  </div>
+  <pre id="botCode"></pre>
+  <p class="note">All requests from one server share the limit of 20 per minute per IP. If your bot gets busy, cache results for a few minutes.</p>
+</section>
+<script type="text/plain" id="t-wa">// Add this case to your command handler (Baileys style).
+// Usage in chat: .yt ape amara
+const API = "__API__";
+
+case "yt": {
+  if (!text) return reply("Usage: .yt <search words>");
+  const res = await fetch(`${API}/api/yt/search?q=${encodeURIComponent(text)}`);
+  const data = await res.json();
+  if (!data.success || !data.results.length) return reply("No results found.");
+  const v = data.results[0];
+  await conn.sendMessage(from, {
+    image: { url: v.thumbnail },
+    caption: `${v.title}\n${v.channel}\n${v.videoUrl}`,
+  }, { quoted: m });
+  break;
+}</script>
+<script type="text/plain" id="t-tgjs">// npm i node-telegram-bot-api   (Node.js 18 or newer)
+// Usage in chat: /yt ape amara
+const TelegramBot = require("node-telegram-bot-api");
+const API = "__API__";
+const bot = new TelegramBot(process.env.BOT_TOKEN, { polling: true });
+
+bot.onText(/\/yt (.+)/, async (msg, match) => {
+  const res = await fetch(`${API}/api/yt/search?q=${encodeURIComponent(match[1])}`);
+  const data = await res.json();
+  if (!data.success || !data.results.length) {
+    return bot.sendMessage(msg.chat.id, "No results found.");
+  }
+  const v = data.results[0];
+  bot.sendPhoto(msg.chat.id, v.thumbnail, {
+    caption: `${v.title}\n${v.channel}\n${v.videoUrl}`,
+  });
+});</script>
+<script type="text/plain" id="t-tgpy"># pip install python-telegram-bot requests
+# Usage in chat: /yt ape amara
+import os
+import requests
+from telegram.ext import ApplicationBuilder, CommandHandler
+
+API = "__API__"
+
+async def yt(update, context):
+    q = " ".join(context.args)
+    if not q:
+        return await update.message.reply_text("Usage: /yt <search words>")
+    data = requests.get(f"{API}/api/yt/search", params={"q": q}, timeout=15).json()
+    if not data.get("success") or not data["results"]:
+        return await update.message.reply_text("No results found.")
+    v = data["results"][0]
+    await update.message.reply_photo(
+        v["thumbnail"], caption=f'{v["title"]}\n{v["channel"]}\n{v["videoUrl"]}'
+    )
+
+app = ApplicationBuilder().token(os.environ["BOT_TOKEN"]).build()
+app.add_handler(CommandHandler("yt", yt))
+app.run_polling()</script>
+<script type="text/plain" id="t-web"><!-- Paste into any web page -->
+<input id="q" placeholder="Search YouTube">
+<button onclick="search()">Search</button>
+<div id="out"></div>
+
+<script>
+async function search() {
+  const q = document.getElementById("q").value;
+  const res = await fetch("__API__/api/yt/search?q=" + encodeURIComponent(q));
+  const data = await res.json();
+  document.getElementById("out").innerHTML = data.success
+    ? data.results.map(v => `<p><a href="${v.videoUrl}">${v.title}</a></p>`).join("")
+    : "Something went wrong.";
+}
+<\/script></script>
+
 <footer>Made by RIO X API. Responses always look like <code>{ success, creator, results }</code>.</footer>
 </div>
 
@@ -58,6 +147,8 @@ const BASE = location.origin;
 const APIS = [
   {tag:'YouTube', path:'/api/yt/search', param:'q', ph:'ape amara', desc:'Search videos. Returns title, channel, thumbnail, videoId, videoUrl, publishedAt.'},
   {tag:'YouTube', path:'/api/yt/details', param:'id', ph:'dQw4w9WgXcQ', desc:'Video details. Returns title, views, likes, duration, description.'},
+  {tag:'YouTube', path:'/api/yt/channel', param:'id', ph:'@MrBeast', desc:'Channel info from an @handle, channel ID or channel link. Returns title, handle, subscribers, videos, views, thumbnail, channelUrl.'},
+  {tag:'YouTube', path:'/api/yt/embed', param:'id', ph:'dQw4w9WgXcQ', desc:'Embed and thumbnail links from a video ID or link. Returns embedUrl, iframe, watchUrl, shortUrl, thumbnails.'},
   {tag:'Instagram', path:'/api/ig/profile', param:'username', ph:'instagram', desc:'Profile info. Returns username, fullName, bio, followers, following, profilePic, isVerified.', note:'Works for public Business and Creator accounts only.'},
   {tag:'Facebook', path:'/api/fb/post', param:'url', ph:'https://www.facebook.com/.../posts/...', desc:'Public post info. Returns author and embed code.', note:'Likes and caption are not provided by Facebook\u2019s official API.'}
 ];
@@ -111,6 +202,15 @@ APIS.forEach((a, i) => {
     setTimeout(() => btn.textContent = 'Copy code', 1600);
   };
 });
+
+const botSel = document.getElementById('botSel'), botCode = document.getElementById('botCode');
+const showBot = () => { botCode.textContent = document.getElementById('t-' + botSel.value).textContent.split('__API__').join(BASE).split('<\\/script>').join('<' + '/script>'); };
+botSel.onchange = showBot; showBot();
+document.getElementById('botCopy').onclick = async function () {
+  try { await navigator.clipboard.writeText(botCode.textContent); this.textContent = 'Copied'; }
+  catch (e) { this.textContent = 'Copy failed'; }
+  setTimeout(() => this.textContent = 'Copy code', 1600);
+};
 </script>
 </body>
 </html>
