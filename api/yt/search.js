@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
       const r0 = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${vid}&key=${key}`);
       const d0 = await r0.json();
       if (!r0.ok) return fail(res, r0.status, d0.error?.message || 'YouTube API error');
+      if (!d0.items?.length) return fail(res, 404, 'Video not found (private, deleted or unavailable)');
       return ok(res, (d0.items || []).map(i => ({
         title: i.snippet.title,
         channel: i.snippet.channelTitle,
