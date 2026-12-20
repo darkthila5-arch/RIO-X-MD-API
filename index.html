@@ -9,64 +9,144 @@
 <style>
 :root{--bg:#000;--panel:#0d0b12;--line:#2a2335;--text:#ece8f3;--mute:#9a91ab;--red:#ff1744;--purple:#a53cff;--grad:linear-gradient(90deg,var(--red),var(--purple))}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.6 "Space Grotesk","Noto Sans Sinhala","Nirmala UI",system-ui,sans-serif;padding:0 20px 80px}
-.wrap{max-width:920px;margin:0 auto}
-header{padding:88px 0 56px}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 "Space Grotesk","Noto Sans Sinhala","Nirmala UI",system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+code,pre,input,select{font-family:"JetBrains Mono","Noto Sans Sinhala","Nirmala UI","Iskoola Pota",monospace}
+
+/* navigation */
+nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav b{margin-right:10px;white-space:nowrap;align-self:center;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mute);text-decoration:none;font-size:.9rem;padding:6px 12px;border-radius:6px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:var(--text);background:#1a1522;outline:none}
+
+/* hero */
+header{padding:72px 0 40px}
 h1{font-size:clamp(2.4rem,8vw,4.6rem);line-height:1.02;letter-spacing:-.03em;max-width:12ch}
 h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 header p{color:var(--mute);margin-top:20px;max-width:52ch}
 .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.meta code{font:500 .8rem "JetBrains Mono","Noto Sans Sinhala","Nirmala UI","Iskoola Pota",monospace;border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--mute)}
-h2{font-size:1.1rem;margin:0 0 16px;color:var(--mute);font-weight:500}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}
+.meta code{font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--mute)}
+
+/* sections */
+section.group{padding-top:56px;scroll-margin-top:48px}
+.gh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:1.6rem;letter-spacing:-.01em}
+.badge{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mute)}
+.badge.soon{border-color:var(--purple);color:#d2a8ff}
+.gd{color:var(--mute);font-size:.95rem;margin-bottom:20px;max-width:62ch}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px}
 .card:focus-within{border-color:var(--purple)}
+.card.off{opacity:.55}
 .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.tag{font:500 .75rem "JetBrains Mono","Noto Sans Sinhala","Nirmala UI","Iskoola Pota",monospace;background:var(--grad);color:#fff;border-radius:4px;padding:2px 8px}
-.path{font:500 .95rem "JetBrains Mono","Noto Sans Sinhala","Nirmala UI","Iskoola Pota",monospace;word-break:break-all}
+.tag{font:500 .75rem "JetBrains Mono",monospace;background:var(--grad);color:#fff;border-radius:4px;padding:2px 8px}
+.path{font-size:.95rem;font-weight:500;word-break:break-all}
 .card p{color:var(--mute);font-size:.92rem;margin:8px 0 16px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-input,select{flex:1 1 220px;background:#000;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:11px 12px;font:400 .9rem "JetBrains Mono","Noto Sans Sinhala","Nirmala UI","Iskoola Pota",monospace;min-width:0}
+input,select{flex:1 1 220px;background:#000;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:11px 12px;font-size:.9rem;min-width:0}
+select{flex:0 0 auto}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
 button{border:0;border-radius:6px;padding:11px 18px;font:700 .9rem "Space Grotesk",sans-serif;cursor:pointer;color:#fff;background:var(--grad)}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-button:active{transform:scale(.97)}
-select{flex:0 0 auto}
-pre{background:#000;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:14px;overflow:auto;max-height:340px;font:400 .8rem/1.55 "JetBrains Mono","Noto Sans Sinhala","Nirmala UI","Iskoola Pota",monospace;color:#d8c9ff;white-space:pre-wrap;word-break:break-word}
+button:disabled{cursor:not-allowed;filter:grayscale(1);opacity:.6}
+button:active:not(:disabled){transform:scale(.97)}
+pre{background:#000;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:14px;overflow:auto;max-height:340px;font-size:.8rem;line-height:1.55;color:#d8c9ff;white-space:pre-wrap;word-break:break-word}
 pre:empty{display:none}
 pre.err{color:#ff8a9d}
 .note{font-size:.8rem;color:var(--mute);margin-top:10px}
+
+/* quick start */
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.qs{grid-template-columns:1fr}}
+.qs .card{margin:0}
+.qs h3{font-size:1rem;margin-bottom:10px}
+.qs pre{margin-top:0;white-space:pre;max-height:none}
+.base{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.base code{flex:1 1 200px;background:#000;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.85rem;word-break:break-all}
+.facts{list-style:none;padding:0;margin-top:14px;color:var(--mute);font-size:.9rem}
+.facts li{padding:3px 0}
+
 #bots pre{max-height:none;white-space:pre}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-footer{margin-top:48px;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line);padding-top:20px}
+footer{margin:64px 0 48px;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line);padding-top:20px}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .08s}}
 </style>
 </head>
 <body>
+
+<nav aria-label="Sections"><div class="wrap">
+  <b>RIO X API</b>
+  <a href="#start">Quick start</a>
+  <a href="#youtube">YouTube</a>
+  <a href="#tiktok">TikTok</a>
+  <a href="#instagram">Instagram</a>
+  <a href="#facebook">Facebook</a>
+  <a href="#bots">Bots</a>
+</div></nav>
+
 <div class="wrap">
 <header>
   <h1>RIO X API <span>Free API for Your Bots &amp; Projects</span></h1>
-  <p>Search YouTube, look up Instagram profiles and read Facebook posts over plain GET requests. Use it in WhatsApp bots, Telegram bots and websites. No key needed.</p>
+  <p>Look up YouTube, TikTok, Instagram and Facebook with plain GET requests. Use it in WhatsApp bots, Telegram bots and websites. No key needed.</p>
   <div class="meta"><code>JSON responses</code><code>CORS enabled</code><code>20 requests / minute / IP</code></div>
 </header>
 
-<h2>Endpoints</h2>
-<div id="list"></div>
+<section class="group" id="start">
+  <div class="gh"><h2>Quick start</h2></div>
+  <p class="gd">Send a GET request to any endpoint below. Every answer has the same shape.</p>
+  <div class="qs">
+    <div class="card">
+      <h3>Base URL</h3>
+      <div class="base"><code id="baseUrl"></code><button class="ghost" id="baseCopy">Copy</button></div>
+      <ul class="facts">
+        <li>No API key or sign-up</li>
+        <li>CORS is open, so browsers can call it</li>
+        <li>Limit: 20 requests per minute per IP</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Response format</h3>
+<pre>// success
+{ "success": true,
+  "creator": "RIO X API",
+  "results": [ ... ] }
 
-<h2 style="margin-top:48px">Use it in your bot or website</h2>
-<section class="card" id="bots">
-  <p style="margin-top:0">Pick where you want to use it, then copy the code. It searches YouTube and sends the first result.</p>
-  <div class="bar">
-    <select id="botSel" aria-label="Example">
-      <option value="wa">WhatsApp bot (Baileys, Node.js)</option>
-      <option value="tgjs">Telegram bot (Node.js)</option>
-      <option value="tgpy">Telegram bot (Python)</option>
-      <option value="web">Website (browser JavaScript)</option>
-    </select>
-    <button class="ghost" id="botCopy">Copy code</button>
+// error
+{ "success": false,
+  "creator": "RIO X API",
+  "error": "What went wrong" }</pre>
+    </div>
   </div>
-  <pre id="botCode"></pre>
-  <p class="note">All requests from one server share the limit of 20 per minute per IP. If your bot gets busy, cache results for a few minutes.</p>
 </section>
+
+<div id="groups"></div>
+
+<section class="group" id="bots">
+  <div class="gh"><h2>Use it in your bot or website</h2></div>
+  <p class="gd">Pick where you want to use it, then copy the code. It searches YouTube and sends the first result.</p>
+  <div class="card">
+    <div class="bar">
+      <select id="botSel" aria-label="Example">
+        <option value="wa">WhatsApp bot (Baileys, Node.js)</option>
+        <option value="tgjs">Telegram bot (Node.js)</option>
+        <option value="tgpy">Telegram bot (Python)</option>
+        <option value="web">Website (browser JavaScript)</option>
+      </select>
+      <button class="ghost" id="botCopy">Copy code</button>
+    </div>
+    <pre id="botCode"></pre>
+    <p class="note">All requests from one server share the limit of 20 per minute per IP. If your bot gets busy, cache results for a few minutes.</p>
+  </div>
+</section>
+
+<footer>Made by RIO X API. Data comes from the official YouTube, TikTok and Meta APIs.</footer>
+</div>
+
 <script type="text/plain" id="t-wa">// Add this case to your command handler (Baileys style).
 // Usage in chat: .yt ape amara
 const API = "__API__";
@@ -139,18 +219,27 @@ async function search() {
 }
 <\/script></script>
 
-<footer>Made by RIO X API. Responses always look like <code>{ success, creator, results }</code>.</footer>
-</div>
-
 <script>
 const BASE = location.origin;
-const APIS = [
-  {tag:'YouTube', path:'/api/yt/search', param:'q', ph:'ape amara', desc:'Search videos. Returns title, channel, thumbnail, videoId, videoUrl, publishedAt.'},
-  {tag:'YouTube', path:'/api/yt/details', param:'id', ph:'dQw4w9WgXcQ', desc:'Video details. Returns title, views, likes, duration, description.'},
-  {tag:'YouTube', path:'/api/yt/channel', param:'id', ph:'@MrBeast', desc:'Channel info from an @handle, channel ID or channel link. Returns title, handle, subscribers, videos, views, thumbnail, channelUrl.'},
-  {tag:'YouTube', path:'/api/yt/embed', param:'id', ph:'dQw4w9WgXcQ', desc:'Embed and thumbnail links from a video ID or link. Returns embedUrl, iframe, watchUrl, shortUrl, thumbnails.'},
-  {tag:'Instagram', path:'/api/ig/profile', param:'username', ph:'instagram', desc:'Profile info. Returns username, fullName, bio, followers, following, profilePic, isVerified.', note:'Works for public Business and Creator accounts only.'},
-  {tag:'Facebook', path:'/api/fb/post', param:'url', ph:'https://www.facebook.com/.../posts/...', desc:'Public post info. Returns author and embed code.', note:'Likes and caption are not provided by Facebook\u2019s official API.'}
+
+// soon:true shows "Coming soon" and turns the Try it buttons off.
+// Change it to false once the Meta token is set in Vercel.
+const GROUPS = [
+  { id:'youtube', title:'YouTube', desc:'Search videos, get video and channel info, and build embed links. Uses the official YouTube Data API.', apis:[
+    {path:'/api/yt/search', param:'q', ph:'ape amara', desc:'Search videos by words or paste a video link. Returns title, channel, thumbnail, videoId, videoUrl, publishedAt.'},
+    {path:'/api/yt/details', param:'id', ph:'dQw4w9WgXcQ', desc:'Video details from a video ID or link. Returns title, views, likes, duration, description.'},
+    {path:'/api/yt/channel', param:'id', ph:'@MrBeast', desc:'Channel info from an @handle, channel ID or channel link. Returns title, handle, subscribers, videos, views, thumbnail, channelUrl.'},
+    {path:'/api/yt/embed', param:'id', ph:'dQw4w9WgXcQ', desc:'Embed and thumbnail links from a video ID or link. Returns embedUrl, iframe, watchUrl, shortUrl, thumbnails.'}
+  ]},
+  { id:'tiktok', title:'TikTok', desc:'Video info from a public link. Uses TikTok\u2019s official oEmbed, so no key is needed.', apis:[
+    {path:'/api/tt/details', param:'url', ph:'https://www.tiktok.com/@scout2015/video/6718335390845095173', desc:'Info for a public TikTok video. Returns title, author, authorUrl, thumbnail, embedHtml.'}
+  ]},
+  { id:'instagram', title:'Instagram', soon:true, desc:'Profile info from the official Instagram Graph API. Works for public Business and Creator accounts only.', apis:[
+    {path:'/api/ig/profile', param:'username', ph:'instagram', desc:'Profile info. Returns username, fullName, bio, followers, following, profilePic.'}
+  ]},
+  { id:'facebook', title:'Facebook', soon:true, desc:'Public post info from the official oEmbed Post endpoint. Likes and caption text are not provided by Facebook.', apis:[
+    {path:'/api/fb/post', param:'url', ph:'https://www.facebook.com/.../posts/...', desc:'Public post info. Returns author, authorUrl and embedHtml.'}
+  ]}
 ];
 
 const codeFor = (a, lang, val) => {
@@ -159,58 +248,60 @@ const codeFor = (a, lang, val) => {
     ? `import requests\n\nres = requests.get("${url}")\ndata = res.json()\nprint(data)`
     : `const res = await fetch("${url}");\nconst data = await res.json();\nconsole.log(data);`;
 };
+const flash = (btn, ok, label) => { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => btn.textContent = label, 1600); };
+const copy = async (btn, text, label) => { try { await navigator.clipboard.writeText(text); flash(btn, true, label); } catch (e) { flash(btn, false, label); } };
 
-const list = document.getElementById('list');
-APIS.forEach((a, i) => {
-  const el = document.createElement('section');
-  el.className = 'card';
-  el.innerHTML = `
-    <div class="top"><span class="tag">GET</span><span class="path">${a.path}?${a.param}=</span></div>
-    <p>${a.desc}${a.note ? ' <em>' + a.note + '</em>' : ''}</p>
-    <div class="row">
-      <input id="in${i}" placeholder="${a.ph}" aria-label="${a.param}">
-      <button id="try${i}">Try it</button>
-    </div>
-    <pre id="out${i}" aria-live="polite"></pre>
-    <div class="row" style="margin-top:14px">
-      <select id="lang${i}" aria-label="Language"><option value="js">Node.js</option><option value="py">Python</option></select>
-      <button class="ghost" id="copy${i}">Copy code</button>
-    </div>`;
-  list.appendChild(el);
-
-  const $ = id => document.getElementById(id + i);
-  $('try').onclick = async () => {
-    const val = $('in').value.trim() || a.ph;
-    const out = $('out');
-    out.className = ''; out.textContent = 'Loading...';
-    try {
-      const r = await fetch(`${a.path}?${a.param}=${encodeURIComponent(val)}`);
-      const d = await r.json();
-      out.className = d.success ? '' : 'err';
-      out.textContent = JSON.stringify(d, null, 2);
-    } catch (e) {
-      out.className = 'err';
-      out.textContent = 'Could not reach the API. Check your connection and try again.';
-    }
-  };
-  $('in').addEventListener('keydown', e => { if (e.key === 'Enter') $('try').click(); });
-  $('copy').onclick = async () => {
-    const btn = $('copy');
-    const text = codeFor(a, $('lang').value, $('in').value.trim());
-    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
-    catch (e) { btn.textContent = 'Copy failed'; }
-    setTimeout(() => btn.textContent = 'Copy code', 1600);
-  };
+const root = document.getElementById('groups');
+let n = 0;
+GROUPS.forEach(g => {
+  const sec = document.createElement('section');
+  sec.className = 'group'; sec.id = g.id;
+  sec.innerHTML = `<div class="gh"><h2>${g.title}</h2><span class="badge${g.soon ? ' soon' : ''}">${g.soon ? 'Coming soon' : g.apis.length + (g.apis.length > 1 ? ' endpoints' : ' endpoint')}</span></div><p class="gd">${g.desc}</p>`;
+  g.apis.forEach(a => {
+    const i = n++;
+    const el = document.createElement('div');
+    el.className = 'card' + (g.soon ? ' off' : '');
+    el.innerHTML = `
+      <div class="top"><span class="tag">GET</span><span class="path">${a.path}?${a.param}=</span></div>
+      <p>${a.desc}</p>
+      <div class="row">
+        <input id="in${i}" placeholder="${a.ph}" aria-label="${a.param}" ${g.soon ? 'disabled' : ''}>
+        <button id="try${i}" ${g.soon ? 'disabled' : ''}>Try it</button>
+      </div>
+      <pre id="out${i}" aria-live="polite"></pre>
+      <div class="row" style="margin-top:14px">
+        <select id="lang${i}" aria-label="Language"><option value="js">Node.js</option><option value="py">Python</option></select>
+        <button class="ghost" id="copy${i}">Copy code</button>
+      </div>`;
+    sec.appendChild(el);
+    const $ = id => el.querySelector('#' + id + i);
+    $('try').onclick = async () => {
+      const val = $('in').value.trim() || a.ph;
+      const out = $('out');
+      out.className = ''; out.textContent = 'Loading...';
+      try {
+        const r = await fetch(`${a.path}?${a.param}=${encodeURIComponent(val)}`);
+        const d = await r.json();
+        out.className = d.success ? '' : 'err';
+        out.textContent = JSON.stringify(d, null, 2);
+      } catch (e) {
+        out.className = 'err';
+        out.textContent = 'Could not reach the API. Check your connection and try again.';
+      }
+    };
+    $('in').addEventListener('keydown', e => { if (e.key === 'Enter') $('try').click(); });
+    $('copy').onclick = function () { copy(this, codeFor(a, $('lang').value, $('in').value.trim()), 'Copy code'); };
+  });
+  root.appendChild(sec);
 });
+
+document.getElementById('baseUrl').textContent = BASE;
+document.getElementById('baseCopy').onclick = function () { copy(this, BASE, 'Copy'); };
 
 const botSel = document.getElementById('botSel'), botCode = document.getElementById('botCode');
 const showBot = () => { botCode.textContent = document.getElementById('t-' + botSel.value).textContent.split('__API__').join(BASE).split('<\\/script>').join('<' + '/script>'); };
 botSel.onchange = showBot; showBot();
-document.getElementById('botCopy').onclick = async function () {
-  try { await navigator.clipboard.writeText(botCode.textContent); this.textContent = 'Copied'; }
-  catch (e) { this.textContent = 'Copy failed'; }
-  setTimeout(() => this.textContent = 'Copy code', 1600);
-};
+document.getElementById('botCopy').onclick = function () { copy(this, botCode.textContent, 'Copy code'); };
 </script>
 </body>
 </html>
