@@ -1,9 +1,9 @@
-const { guard, ok, fail, isoToDuration } = require('../_lib');
+const { guard, ok, fail, isoToDuration, extractVideoId } = require('../_lib');
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
-  const id = (req.query.id || '').trim();
-  if (!id) return fail(res, 400, 'Missing query: ?id=VIDEO_ID');
+  const id = extractVideoId(req.query.id || '');
+  if (!id) return fail(res, 400, 'Send a video ID or a YouTube link: ?id=');
   const key = process.env.YT_API_KEY;
   if (!key) return fail(res, 500, 'YT_API_KEY is not set on the server');
   try {
