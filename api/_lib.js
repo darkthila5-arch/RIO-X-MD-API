@@ -33,4 +33,20 @@ function isoToDuration(iso = '') {
   return h ? `${h}:${p(mi)}:${p(s)}` : `${mi}:${p(s)}`;
 }
 
-module.exports = { guard, ok, fail, isoToDuration };
+// Accepts a raw video ID or any YouTube link (watch, youtu.be, live, shorts, embed)
+function extractVideoId(input = '') {
+  const s = input.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    if (u.hostname === 'youtu.be') return u.pathname.slice(1, 12) || null;
+    if (/(^|\.)youtube\.com$/.test(u.hostname)) {
+      if (u.searchParams.get('v')) return u.searchParams.get('v');
+      const m = u.pathname.match(/^\/(?:live|shorts|embed|v)\/([\w-]{11})/);
+      if (m) return m[1];
+    }
+  } catch (e) {}
+  return null;
+}
+
+module.exports = { guard, ok, fail, isoToDuration, extractVideoId };
