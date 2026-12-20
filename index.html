@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIO X API - Free API for Your Bots & Projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#0d0b12;--line:#2a2335;--text:#ece8f3;--mute:#9a91ab;--red:#ff1744;--purple:#a53cff;--grad:linear-gradient(90deg,var(--red),var(--purple))}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 "Space Grotesk",system-ui,sans-serif;padding:0 20px 80px}
+.wrap{max-width:920px;margin:0 auto}
+header{padding:88px 0 56px}
+h1{font-size:clamp(2.4rem,8vw,4.6rem);line-height:1.02;letter-spacing:-.03em;max-width:12ch}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mute);margin-top:20px;max-width:52ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.meta code{font:500 .8rem "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--mute)}
+h2{font-size:1.1rem;margin:0 0 16px;color:var(--mute);font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}
+.card:focus-within{border-color:var(--purple)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{font:500 .75rem "JetBrains Mono",monospace;background:var(--grad);color:#fff;border-radius:4px;padding:2px 8px}
+.path{font:500 .95rem "JetBrains Mono",monospace;word-break:break-all}
+.card p{color:var(--mute);font-size:.92rem;margin:8px 0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input,select{flex:1 1 220px;background:#000;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:11px 12px;font:400 .9rem "JetBrains Mono",monospace;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+button{border:0;border-radius:6px;padding:11px 18px;font:700 .9rem "Space Grotesk",sans-serif;cursor:pointer;color:#fff;background:var(--grad)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button:active{transform:scale(.97)}
+select{flex:0 0 auto}
+pre{background:#000;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:14px;overflow:auto;max-height:340px;font:400 .8rem/1.55 "JetBrains Mono",monospace;color:#d8c9ff;white-space:pre-wrap;word-break:break-word}
+pre:empty{display:none}
+pre.err{color:#ff8a9d}
+.note{font-size:.8rem;color:var(--mute);margin-top:10px}
+footer{margin-top:48px;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line);padding-top:20px}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .08s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>RIO X API <span>Free API for Your Bots &amp; Projects</span></h1>
+  <p>Search YouTube, look up Instagram profiles and read Facebook posts over plain GET requests. Use it in WhatsApp bots, Telegram bots and websites. No key needed.</p>
+  <div class="meta"><code>JSON responses</code><code>CORS enabled</code><code>20 requests / minute / IP</code></div>
+</header>
+
+<h2>Endpoints</h2>
+<div id="list"></div>
+
+<footer>Made by RIO X API. Responses always look like <code>{ success, creator, results }</code>.</footer>
+</div>
+
+<script>
+const BASE = location.origin;
+const APIS = [
+  {tag:'YouTube', path:'/api/yt/search', param:'q', ph:'ape amara', desc:'Search videos. Returns title, channel, thumbnail, videoId, videoUrl, publishedAt.'},
+  {tag:'YouTube', path:'/api/yt/details', param:'id', ph:'dQw4w9WgXcQ', desc:'Video details. Returns title, views, likes, duration, description.'},
+  {tag:'Instagram', path:'/api/ig/profile', param:'username', ph:'instagram', desc:'Profile info. Returns username, fullName, bio, followers, following, profilePic, isVerified.', note:'Works for public Business and Creator accounts only.'},
+  {tag:'Facebook', path:'/api/fb/post', param:'url', ph:'https://www.facebook.com/.../posts/...', desc:'Public post info. Returns author and embed code.', note:'Likes and caption are not provided by Facebook\u2019s official API.'}
+];
+
+const codeFor = (a, lang, val) => {
+  const url = `${BASE}${a.path}?${a.param}=${encodeURIComponent(val || a.ph)}`;
+  return lang === 'py'
+    ? `import requests\n\nres = requests.get("${url}")\ndata = res.json()\nprint(data)`
+    : `const res = await fetch("${url}");\nconst data = await res.json();\nconsole.log(data);`;
+};
+
+const list = document.getElementById('list');
+APIS.forEach((a, i) => {
+  const el = document.createElement('section');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="top"><span class="tag">GET</span><span class="path">${a.path}?${a.param}=</span></div>
+    <p>${a.desc}${a.note ? ' <em>' + a.note + '</em>' : ''}</p>
+    <div class="row">
+      <input id="in${i}" placeholder="${a.ph}" aria-label="${a.param}">
+      <button id="try${i}">Try it</button>
+    </div>
+    <pre id="out${i}" aria-live="polite"></pre>
+    <div class="row" style="margin-top:14px">
+      <select id="lang${i}" aria-label="Language"><option value="js">Node.js</option><option value="py">Python</option></select>
+      <button class="ghost" id="copy${i}">Copy code</button>
+    </div>`;
+  list.appendChild(el);
+
+  const $ = id => document.getElementById(id + i);
+  $('try').onclick = async () => {
+    const val = $('in').value.trim() || a.ph;
+    const out = $('out');
+    out.className = ''; out.textContent = 'Loading...';
+    try {
+      const r = await fetch(`${a.path}?${a.param}=${encodeURIComponent(val)}`);
+      const d = await r.json();
+      out.className = d.success ? '' : 'err';
+      out.textContent = JSON.stringify(d, null, 2);
+    } catch (e) {
+      out.className = 'err';
+      out.textContent = 'Could not reach the API. Check your connection and try again.';
+    }
+  };
+  $('in').addEventListener('keydown', e => { if (e.key === 'Enter') $('try').click(); });
+  $('copy').onclick = async () => {
+    const btn = $('copy');
+    const text = codeFor(a, $('lang').value, $('in').value.trim());
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Copy failed'; }
+    setTimeout(() => btn.textContent = 'Copy code', 1600);
+  };
+});
+</script>
+</body>
+</html>
