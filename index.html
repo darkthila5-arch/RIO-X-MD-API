@@ -229,13 +229,16 @@ const GROUPS = [
     {path:'/api/yt/search', param:'q', ph:'ape amara', desc:'Search videos by words or paste a video link. Returns title, channel, thumbnail, videoId, videoUrl, publishedAt.'},
     {path:'/api/yt/details', param:'id', ph:'dQw4w9WgXcQ', desc:'Video details from a video ID or link. Returns title, views, likes, duration, description.'},
     {path:'/api/yt/channel', param:'id', ph:'@MrBeast', desc:'Channel info from an @handle, channel ID or channel link. Returns title, handle, subscribers, videos, views, thumbnail, channelUrl.'},
-    {path:'/api/yt/embed', param:'id', ph:'dQw4w9WgXcQ', desc:'Embed and thumbnail links from a video ID or link. Returns embedUrl, iframe, watchUrl, shortUrl, thumbnails.'}
+    {path:'/api/yt/embed', param:'id', ph:'dQw4w9WgXcQ', desc:'Embed and thumbnail links from a video ID or link. Returns embedUrl, iframe, watchUrl, shortUrl, thumbnails.'},
+    {path:'/api/yt/download', param:'id', ph:'dQw4w9WgXcQ', desc:'Direct, playable stream links for a video. Not the official API \u2014 these URLs are signed by YouTube and expire, so fetch them right away. Returns title, thumbnail, and video[]/audio[] format lists with direct urls.'}
   ]},
   { id:'tiktok', title:'TikTok', desc:'Video info from a public link. Uses TikTok\u2019s official oEmbed, so no key is needed.', apis:[
-    {path:'/api/tt/details', param:'url', ph:'https://www.tiktok.com/@scout2015/video/6718335390845095173', desc:'Info for a public TikTok video. Accepts full and short links. Returns videoId, videoUrl, author, authorUrl, embedHtml, plus title and thumbnail when TikTok provides them.'}
+    {path:'/api/tt/details', param:'url', ph:'https://www.tiktok.com/@scout2015/video/6718335390845095173', desc:'Info for a public TikTok video. Accepts full and short links. Returns videoId, videoUrl, author, authorUrl, embedHtml, plus title and thumbnail when TikTok provides them.'},
+    {path:'/api/tt/download', param:'url', ph:'https://www.tiktok.com/@scout2015/video/6718335390845095173', desc:'Direct video link for a public TikTok video (carries the TikTok watermark). Returns title, author, cover, stats and downloadUrl.'}
   ]},
   { id:'instagram', title:'Instagram', soon:true, desc:'Profile info from the official Instagram Graph API. Works for public Business and Creator accounts only.', apis:[
-    {path:'/api/ig/profile', param:'username', ph:'instagram', desc:'Profile info. Returns username, fullName, bio, followers, following, profilePic.'}
+    {path:'/api/ig/profile', param:'username', ph:'instagram', desc:'Profile info. Returns username, fullName, bio, followers, following, profilePic.'},
+    {path:'/api/ig/download', param:'url', ph:'https://www.instagram.com/p/C1abcDEfg/', desc:'Direct video link for a public post or reel, scraped from Instagram\u2019s embed page (no official API covers this). Returns author, caption and downloadUrl. The least reliable endpoint here \u2014 Instagram often requires a login to serve video.'}
   ]},
   { id:'facebook', title:'Facebook', soon:true, desc:'Public post info from the official oEmbed Post endpoint. Likes and caption text are not provided by Facebook.', apis:[
     {path:'/api/fb/post', param:'url', ph:'https://www.facebook.com/.../posts/...', desc:'Public post info. Returns author, authorUrl and embedHtml.'}
